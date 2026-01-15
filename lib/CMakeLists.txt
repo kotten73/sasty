@@ -19,7 +19,17 @@ add_library(bad_lib STATIC
     use_after_free.c
     using_gets.c
 )
-
-#target_compile_options(bad_lib PRIVATE $<$<CXX_COMPILER_ID:GNU>:-fpermissive>) # It will not compile without this
+    
+# Make it more bad!
+target_compile_options(bad_lib PRIVATE
+    "-save-temps=obj"        # Generate .i and .ii files
+    "-O0"                    # Disable optimization (prevent code deletion)
+    "-g"                     # Include debug symbols
+    "-fno-stack-protector"   # Remove buffer overflow protection
+    "-U_FORTIFY_SOURCE"      # Disable fortification
+    "-D_FORTIFY_SOURCE=0"    
+    "-Wno-error"             # Ensure warnings never stop the build
+    "$<$<CXX_COMPILER_ID:GNU>:-fpermissive>"   
+)
 
 target_link_libraries(bad_lib PRIVATE SQLite::SQLite3)
